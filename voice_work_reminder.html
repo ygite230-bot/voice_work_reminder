@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Work Reminder</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;padding:25px}
+.box{max-width:750px;margin:auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+input{width:60%;padding:10px}
+button{padding:10px 14px;margin:4px;cursor:pointer}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;background:#ffd6d6;padding:10px;margin:8px 0;border-radius:6px}
+.done{background:#cfffcc;text-decoration:line-through}
+small{color:#666}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🎤 Voice Work Reminder</h2>
+<input id="task" placeholder="Type or use voice...">
+<button onclick="addTask()">Add</button>
+<button onclick="startVoice()">🎤 Speak</button>
+<p><small id="status">Ready.</small></p>
+<ul id="list"></ul>
+</div>
+
+<script>
+function addTask(txt){
+ const input=document.getElementById("task");
+ const text=(txt||input.value).trim();
+ if(!text) return;
+ const li=document.createElement("li");
+ li.innerHTML=`<span>${text}</span>
+ <div>
+ <button onclick="toggle(this)">Done</button>
+ <button onclick="this.closest('li').remove()">Delete</button>
+ </div>`;
+ document.getElementById("list").appendChild(li);
+ input.value="";
+}
+function toggle(btn){
+ const li=btn.closest("li");
+ li.classList.toggle("done");
+ btn.textContent=li.classList.contains("done")?"Undo":"Done";
+}
+document.getElementById("task").addEventListener("keypress",e=>{
+ if(e.key==="Enter") addTask();
+});
+
+function startVoice(){
+ const status=document.getElementById("status");
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+   alert("Speech Recognition is not supported in this browser. Use Google Chrome or Microsoft Edge.");
+   return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+
+ status.textContent="🎤 Listening...";
+ recognition.start();
+
+ recognition.onresult=(event)=>{
+    const text=event.results[0][0].transcript;
+    document.getElementById("task").value=text;
+    addTask(text);
+    status.textContent="Added: "+text;
+ };
+ recognition.onerror=(e)=>{
+    status.textContent="Error: "+e.error;
+ };
+ recognition.onend=()=>{
+    if(status.textContent==="🎤 Listening..."){
+      status.textContent="Stopped listening.";
+    }
+ };
+}
+</script>
+</body>
+</html>
